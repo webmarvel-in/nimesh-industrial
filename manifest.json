@@ -1,0 +1,16 @@
+{
+  "name": "Nimesh Industrial — Machinery & Industrial Products",
+  "short_name": "Nimesh Industrial",
+  "description": "Industrial machinery, brass parts, pumps, valves & bearings from Jamnagar. Bulk & OEM supply, GST-billed, pan-India dispatch. Request a quote on WhatsApp.",
+  "start_url": "/nimesh-industrial/",
+  "display": "standalone",
+  "background_color": "#16181B",
+  "theme_color": "#16181B",
+  "orientation": "portrait",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ],
+  "categories": ["business", "shopping"],
+  "lang": "en-IN"
+}
