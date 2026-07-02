@@ -30,8 +30,75 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
+
+  <!-- ACCESS GATE (client-side demo password) -->
+  <style id="gate-style">
+    #site-gate{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;
+      background:radial-gradient(120% 120% at 50% 0%,#23272C 0%,#16181B 62%);
+      font-family:'Inter',system-ui,sans-serif;padding:24px;}
+    #site-gate.gate-hide{display:none;}
+    .gate-card{width:100%;max-width:420px;background:rgba(255,255,255,0.035);border:1px solid #2C333A;
+      border-radius:12px;padding:42px 34px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,0.5);}
+    .gate-lock{width:62px;height:62px;border-radius:16px;margin:0 auto 22px;display:flex;align-items:center;justify-content:center;
+      background:rgba(245,130,11,0.14);color:#FF9E2C;}
+    .gate-card h1{font-family:'Oswald','Arial Narrow',sans-serif;font-weight:600;letter-spacing:.03em;text-transform:uppercase;
+      font-size:25px;color:#fff;margin:0 0 8px;}
+    .gate-card p.gate-sub{font-size:14px;color:#9AA2AB;margin:0 0 26px;line-height:1.55;}
+    .gate-form{display:flex;flex-direction:column;gap:12px;}
+    .gate-form input{width:100%;padding:14px 16px;border-radius:8px;border:1px solid #3A434C;background:#0F1113;color:#fff;
+      font-size:15px;outline:none;transition:border-color .2s;}
+    .gate-form input:focus{border-color:#F5820B;}
+    .gate-form button{padding:14px 16px;border:none;border-radius:8px;background:#F5820B;color:#16181B;font-weight:700;
+      font-size:15px;cursor:pointer;transition:background .2s,transform .2s;font-family:'Inter',system-ui,sans-serif;}
+    .gate-form button:hover{background:#FF9E2C;transform:translateY(-1px);}
+    .gate-err{min-height:18px;font-size:13px;color:#FF7A7A;margin-top:2px;}
+    .gate-notice{margin-top:26px;padding-top:20px;border-top:1px solid #2C333A;font-size:12.5px;color:#7F8790;line-height:1.55;}
+    .gate-notice strong{color:#C7CDD3;font-weight:600;}
+  </style>
 </head>
 <body>
+
+  <!-- ACCESS GATE -->
+  <div id="site-gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <div class="gate-card">
+      <div class="gate-lock">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+      </div>
+      <h1 id="gate-title">Private Demo</h1>
+      <p class="gate-sub">This preview is password-protected. Please enter the access password to continue.</p>
+      <form class="gate-form" id="gate-form" autocomplete="off">
+        <input type="password" id="gate-input" placeholder="Enter password" aria-label="Access password" />
+        <button type="submit">Unlock Preview</button>
+        <div class="gate-err" id="gate-err" role="alert" aria-live="polite"></div>
+      </form>
+      <p class="gate-notice">This demo site was built by <strong>Webmarvel Technologies Pvt Ltd</strong></p>
+    </div>
+  </div>
+  <script>
+    (function(){
+      var HASH='06e6cf08fda1760b6d66bd2978b96a5395b5a7c576d31d20d933dacb9e235650'; // sha-256 of the access password
+      var KEY='nimesh_demo_auth';
+      var gate=document.getElementById('site-gate');
+      function reveal(){ gate.classList.add('gate-hide'); document.documentElement.style.overflow=''; document.body.style.overflow=''; }
+      if(sessionStorage.getItem(KEY)==='1'){ reveal(); return; }
+      document.documentElement.style.overflow='hidden'; document.body.style.overflow='hidden';
+      var form=document.getElementById('gate-form'), input=document.getElementById('gate-input'), err=document.getElementById('gate-err');
+      async function sha256(s){ var b=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)); return Array.from(new Uint8Array(b)).map(function(x){return x.toString(16).padStart(2,'0');}).join(''); }
+      form.addEventListener('submit', async function(e){
+        e.preventDefault();
+        var val=input.value;
+        try{
+          var h=await sha256(val);
+          if(h===HASH){ sessionStorage.setItem(KEY,'1'); reveal(); }
+          else{ err.textContent='Incorrect password. Please try again.'; input.select(); }
+        }catch(_){ /* crypto.subtle needs HTTPS; fallback for local file:// preview */
+          if(val==='web123'){ sessionStorage.setItem(KEY,'1'); reveal(); }
+          else{ err.textContent='Incorrect password. Please try again.'; input.select(); }
+        }
+      });
+      if(input){ try{ input.focus(); }catch(_){} }
+    })();
+  </script>
 
   <!-- ICON SPRITE -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -494,7 +561,7 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <p>© 2026 Nimesh Industrial, Jamnagar — Industrial Machinery &amp; Products. All rights reserved. · Demo website by <a href="https://wa.me/919979910671" target="_blank" rel="noopener">WebMarvel</a></p>
+      <p>© 2026 Nimesh Industrial, Jamnagar — Industrial Machinery &amp; Products. All rights reserved. · This demo site was built by <a href="https://wa.me/919979910671" target="_blank" rel="noopener">Webmarvel Technologies Pvt Ltd</a></p>
     </div>
   </footer>
 
